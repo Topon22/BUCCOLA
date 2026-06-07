@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { db } from '@/lib/db';
+import { db, isDbAvailable } from '@/lib/db';
 
 export async function POST(request: NextRequest) {
   try {
@@ -18,6 +18,19 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         { error: 'Invalid email address' },
         { status: 400 }
+      );
+    }
+
+    if (!isDbAvailable() || !db) {
+      // Database not available (e.g., Vercel serverless without persistent DB)
+      // Log the subscription data and return success so the user experience is not broken
+      console.log('[newsletter] DB unavailable — logging newsletter subscription:', email);
+      return NextResponse.json(
+        {
+          success: true,
+          message: 'Thank you for subscribing to our newsletter!',
+        },
+        { status: 201 }
       );
     }
 

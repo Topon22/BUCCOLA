@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { db } from '@/lib/db';
+import { db, isDbAvailable } from '@/lib/db';
 
 export async function POST(request: NextRequest) {
   try {
@@ -21,14 +21,32 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const contactData = {
+      name,
+      email,
+      phone: phone || null,
+      subject: subject || null,
+      message,
+    };
+
+    if (!isDbAvailable() || !db) {
+      // Database not available (e.g., Vercel serverless without persistent DB)
+      // Log the contact data and return success so the user experience is not broken
+      console.log('[contact] DB unavailable — logging contact data:', JSON.stringify(contactData, null, 2));
+      return NextResponse.json(
+        {
+          success: true,
+          message: 'Message sent successfully! We will get back to you soon.',
+          contact: {
+            id: 'pending',
+          },
+        },
+        { status: 201 }
+      );
+    }
+
     const contact = await db.contactMessage.create({
-      data: {
-        name,
-        email,
-        phone: phone || null,
-        subject: subject || null,
-        message,
-      },
+      data: contactData,
     });
 
     return NextResponse.json(

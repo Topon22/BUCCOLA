@@ -1,0 +1,24 @@
+# Local development database (SQLite won't persist on Vercel)
+db/
+
+# Development logs
+dev.log
+server.log
+
+# Agent context
+agent-ctx/
+
+# Examples
+examples/
+
+# Caddy config (for local reverse proxy)
+Caddyfile
+
+# Worklog
+worklog.md
+
+# Download folder
+download/
+
+# bun lockfile (not needed for Vercel)
+bun.lock
