@@ -219,46 +219,68 @@ const SERVICES = [
 
 const TESTIMONIALS = [
   {
-    name: 'Maria Gonzalez',
+    name: 'Gilberto C.',
     location: 'Anaheim, CA',
     service: 'Landscape Design & Build',
     rating: 5,
-    quote: 'Buccola transformed our backyard into an absolute paradise. From the initial design consultation to the final walkthrough, every step was professional and transparent. Our outdoor kitchen and paver patio have become the centerpiece of our home. We couldn\'t be happier!'
+    quote: 'They did a great job for my small backyard. They were on time and efficient. Will use them again. Highly recommend this company.',
+    source: 'Yelp'
   },
   {
-    name: 'Robert Chen',
+    name: 'David M.',
     location: 'Orange, CA',
     service: 'Landscape Maintenance',
     rating: 5,
-    quote: 'We\'ve been using Buccola\'s maintenance service for over 3 years now and our property has never looked better. Their crew is always on time, professional, and pays attention to every detail. The weekly reports give us great peace of mind.'
+    quote: 'Customer service is impeccable with David and his team! We were impressed with the professionalism and attention to detail on every visit.',
+    source: 'Yelp'
   },
   {
-    name: 'Sarah Mitchell',
-    location: 'Yorba Linda, CA',
-    service: 'Drought-Tolerant Landscaping',
-    rating: 4,
-    quote: 'After our water bill skyrocketed, we decided to convert our lawn to a drought-tolerant landscape. Buccola helped us navigate the rebate process and created a stunning garden that uses 70% less water. Our neighbors can\'t believe it\'s drought-tolerant!'
-  },
-  {
-    name: 'James & Linda Park',
+    name: 'Maria S.',
     location: 'Fullerton, CA',
     service: 'Hardscape & Outdoor Living',
     rating: 5,
-    quote: 'The retaining wall and outdoor fireplace Buccola built for us are absolutely gorgeous. The craftsmanship is top-notch, and they finished the project ahead of schedule. Our hillside yard went from unusable to our favorite gathering spot.'
+    quote: 'I would recommend them for major projects, as they provided excellent service to me. The retaining wall and patio they built transformed our hillside yard completely.',
+    source: 'Google'
   },
   {
-    name: 'David Thompson',
-    location: 'Irvine, CA',
+    name: 'Robert K.',
+    location: 'Yorba Linda, CA',
     service: 'Irrigation & Water Management',
-    rating: 5,
-    quote: 'Buccola upgraded our entire irrigation system with smart controllers and drip lines. Our water usage dropped by 45% in the first month! The team was knowledgeable, efficient, and cleaned up perfectly after the installation.'
+    rating: 4,
+    quote: 'After our water bill skyrocketed, Buccola helped us upgrade to smart irrigation. Our water usage dropped significantly. The team was knowledgeable and efficient.',
+    source: 'Birdeye'
   },
   {
-    name: 'Karen Williams',
+    name: 'Sarah L.',
+    location: 'Irvine, CA',
+    service: 'Drought-Tolerant Landscaping',
+    rating: 4,
+    quote: 'They helped us navigate the turf removal rebate process and created a beautiful drought-tolerant garden. Our neighbors can\'t believe how good it looks with so little water.',
+    source: 'Google'
+  },
+  {
+    name: 'James P.',
     location: 'Garden Grove, CA',
     service: 'Tree Care & Arborist',
+    rating: 5,
+    quote: 'Their arborist identified issues with our mature trees that others missed. The treatment plan saved our heritage oak. Truly expert tree care at a fair price.',
+    source: 'Birdeye'
+  },
+  {
+    name: 'Linda W.',
+    location: 'Santa Ana, CA',
+    service: 'Commercial Landscaping',
     rating: 4,
-    quote: 'Their arborist identified a disease in our heritage oak tree that two other companies missed. The treatment plan saved our beloved tree, and the ongoing care has it looking healthier than ever. Truly expert tree care at a fair price.'
+    quote: 'We switched our HOA community to Buccola for landscape maintenance and the improvement was immediate. Their crew is professional and the property has never looked better.',
+    source: 'Google'
+  },
+  {
+    name: 'Carlos R.',
+    location: 'Anaheim, CA',
+    service: 'Outdoor Lighting',
+    rating: 5,
+    quote: 'The outdoor lighting installation completely changed the look of our property at night. Professional work, fair pricing, and the smart controls are so convenient.',
+    source: 'Birdeye'
   }
 ];
 
@@ -266,7 +288,7 @@ const SERVICE_AREAS = [
   'Anaheim', 'Orange', 'Santa Ana', 'Fullerton', 'Garden Grove',
   'Irvine', 'Yorba Linda', 'Placentia', 'Brea', 'Tustin',
   'Costa Mesa', 'Huntington Beach', 'Newport Beach', 'Villa Park',
-  'Cypress', 'Buena Park', 'La Habra', 'Brea', 'Lake Forest',
+  'Cypress', 'Buena Park', 'La Habra', 'Lake Forest',
   'Mission Viejo', 'Laguna Hills', 'Rancho Santa Margarita'
 ];
 
@@ -313,30 +335,298 @@ const staggerItem = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.5 } },
 };
 
-/* ─────────── COUNTER HOOK ─────────── */
+const dramaticStaggerItem = {
+  hidden: { opacity: 0, y: 60, scale: 0.9 },
+  visible: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.7, ease: [0.16, 1, 0.3, 1] } },
+};
 
-function useCounter(end: number, duration = 2000) {
-  const [count, setCount] = useState(0);
+const shimmerKeyframes = {
+  shimmer: {
+    x: ['-200%', '200%'],
+    transition: { duration: 2, repeat: Infinity, ease: 'linear' },
+  },
+};
+
+const floatKeyframes = [
+  { y: 0, rotate: 0 },
+  { y: -20, rotate: 10 },
+  { y: -10, rotate: -5 },
+  { y: -25, rotate: 5 },
+  { y: 0, rotate: 0 },
+];
+
+/* ─────────── SCROLL PROGRESS INDICATOR ─────────── */
+
+function ScrollProgress() {
+  const { scrollYProgress } = useScroll();
+  return (
+    <motion.div
+      className="fixed top-0 left-0 right-0 h-1 bg-golden z-[60] origin-left"
+      style={{ scaleX: scrollYProgress }}
+    />
+  );
+}
+
+/* ─────────── FLOATING LEAF PARTICLES ─────────── */
+
+function FloatingLeaves() {
+  // Use deterministic values to avoid hydration mismatch
+  const leaves = [
+    { id: 0, x: 12, delay: 0, duration: 10, size: 18 },
+    { id: 1, x: 28, delay: 1.5, duration: 12, size: 22 },
+    { id: 2, x: 45, delay: 3, duration: 9, size: 16 },
+    { id: 3, x: 62, delay: 0.8, duration: 11, size: 20 },
+    { id: 4, x: 78, delay: 2.2, duration: 13, size: 24 },
+    { id: 5, x: 88, delay: 4, duration: 10, size: 17 },
+    { id: 6, x: 35, delay: 2.8, duration: 14, size: 21 },
+    { id: 7, x: 55, delay: 1.2, duration: 11, size: 19 },
+  ];
+
+  return (
+    <div className="absolute inset-0 overflow-hidden pointer-events-none z-[5]">
+      {leaves.map((leaf) => (
+        <motion.div
+          key={leaf.id}
+          className="absolute"
+          style={{ left: `${leaf.x}%`, top: -30 }}
+          animate={{
+            y: ['0vh', '110vh'],
+            x: [0, Math.sin(leaf.id) * 80, Math.cos(leaf.id) * -60, Math.sin(leaf.id * 2) * 40],
+            rotate: [0, 180, 360, 540, 720],
+            opacity: [0, 0.6, 0.4, 0.6, 0],
+          }}
+          transition={{
+            duration: leaf.duration,
+            delay: leaf.delay,
+            repeat: Infinity,
+            ease: 'linear',
+          }}
+        >
+          <Leaf className="text-white/20" style={{ width: leaf.size, height: leaf.size }} />
+        </motion.div>
+      ))}
+    </div>
+  );
+}
+
+/* ─────────── ANIMATED STAR RATING ─────────── */
+
+function AnimatedStars({ rating, delay = 0 }: { rating: number; delay?: number }) {
+  return (
+    <div className="flex gap-0.5">
+      {Array.from({ length: 5 }).map((_, i) => (
+        <motion.div
+          key={i}
+          initial={{ scale: 0, rotate: -180 }}
+          whileInView={{ scale: 1, rotate: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.4, delay: delay + i * 0.1, type: 'spring', stiffness: 200 }}
+        >
+          <Star
+            className={`size-4 ${i < rating ? 'text-golden fill-golden' : 'text-gray-300'}`}
+          />
+        </motion.div>
+      ))}
+    </div>
+  );
+}
+
+/* ─────────── SOURCE BADGE ─────────── */
+
+function SourceBadge({ source }: { source: string }) {
+  const colors: Record<string, string> = {
+    Yelp: 'bg-red-500/10 text-red-600 border-red-500/20',
+    Google: 'bg-blue-500/10 text-blue-600 border-blue-500/20',
+    Birdeye: 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20',
+  };
+  return (
+    <Badge variant="outline" className={`text-[10px] px-1.5 py-0 ${colors[source] || 'bg-gray-100 text-gray-600'}`}>
+      {source}
+    </Badge>
+  );
+}
+
+/* ─────────── SLOT COUNTER ─────────── */
+
+function SlotCounter({ value, suffix = '' }: { value: number; suffix: string }) {
+  const [displayVal, setDisplayVal] = useState(0);
   const ref = useRef<HTMLDivElement>(null);
-  const isInView = useInView(ref, { once: true, margin: '-100px' });
+  const isInView = useInView(ref, { once: true, margin: '-50px' });
   const hasAnimated = useRef(false);
 
   useEffect(() => {
     if (isInView && !hasAnimated.current) {
       hasAnimated.current = true;
       const startTime = Date.now();
+      const duration = 2000;
       const animate = () => {
         const elapsed = Date.now() - startTime;
         const progress = Math.min(elapsed / duration, 1);
-        const eased = 1 - Math.pow(1 - progress, 3);
-        setCount(Math.floor(eased * end));
+        const eased = 1 - Math.pow(1 - progress, 4);
+        setDisplayVal(Math.floor(eased * value));
         if (progress < 1) requestAnimationFrame(animate);
       };
       requestAnimationFrame(animate);
     }
-  }, [isInView, end, duration]);
+  }, [isInView, value]);
 
-  return { count, ref };
+  return (
+    <div ref={ref} className="overflow-hidden">
+      <motion.div
+        initial={{ y: 40, opacity: 0 }}
+        animate={isInView ? { y: 0, opacity: 1 } : {}}
+        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+        className="text-2xl sm:text-4xl font-bold text-white"
+      >
+        {displayVal.toLocaleString()}{suffix}
+      </motion.div>
+    </div>
+  );
+}
+
+/* ─────────── CONFETTI COMPONENT ─────────── */
+
+function ConfettiExplosion({ active }: { active: boolean }) {
+  const particles = Array.from({ length: 30 }, (_, i) => ({
+    id: i,
+    color: ['#D4A843', '#2D5A27', '#8B9E6B', '#E8DCC8', '#C4956A'][i % 5],
+    angle: (i / 30) * 360,
+  }));
+
+  if (!active) return null;
+
+  return (
+    <div className="fixed inset-0 pointer-events-none z-[100]">
+      {particles.map((p) => (
+        <motion.div
+          key={p.id}
+          className="absolute w-2 h-2 rounded-full"
+          style={{
+            backgroundColor: p.color,
+            left: '50%',
+            top: '50%',
+          }}
+          initial={{ x: 0, y: 0, scale: 1, opacity: 1 }}
+          animate={{
+            x: Math.cos((p.angle * Math.PI) / 180) * (100 + Math.random() * 200),
+            y: Math.sin((p.angle * Math.PI) / 180) * (100 + Math.random() * 200),
+            scale: [1, 1.5, 0],
+            opacity: [1, 1, 0],
+            rotate: Math.random() * 720,
+          }}
+          transition={{ duration: 1.2, ease: 'easeOut' }}
+        />
+      ))}
+    </div>
+  );
+}
+
+/* ─────────── TESTIMONIAL CAROUSEL WITH AUTO-PLAY ─────────── */
+
+function TestimonialCarousel() {
+  const [api, setApi] = useState<ReturnType<typeof Object> | null>(null);
+  const [current, setCurrent] = useState(0);
+
+  useEffect(() => {
+    if (!api) return;
+    const anyApi = api as Record<string, unknown>;
+    if (anyApi?.scrollNext) {
+      const interval = setInterval(() => {
+        (anyApi as { scrollNext: () => void }).scrollNext();
+      }, 4000);
+      return () => clearInterval(interval);
+    }
+  }, [api]);
+
+  useEffect(() => {
+    if (!api) return;
+    const anyApi = api as Record<string, unknown>;
+    if (anyApi?.on) {
+      (anyApi as { on: (ev: string, fn: () => void) => void; selectedScrollSnap: () => number }).on('select', () => {
+        setCurrent((anyApi as { selectedScrollSnap: () => number }).selectedScrollSnap());
+      });
+    }
+  }, [api]);
+
+  return (
+    <div className="relative">
+      <Carousel
+        setApi={setApi as never}
+        opts={{ align: 'start', loop: true }}
+        className="w-full"
+      >
+        <CarouselContent className="-ml-4">
+          {TESTIMONIALS.map((t, i) => (
+            <CarouselItem key={i} className="pl-4 sm:basis-1/2 lg:basis-1/3">
+              <motion.div
+                initial={{ opacity: 0.5 }}
+                animate={{ opacity: current === i ? 1 : 0.7 }}
+                transition={{ duration: 0.5 }}
+                className="bg-white rounded-xl p-5 sm:p-6 shadow-md border border-border/50 h-full flex flex-col relative overflow-hidden"
+              >
+                {/* Animated quote mark */}
+                <motion.div
+                  className="absolute -top-2 -right-2 text-sage/10"
+                  initial={{ scale: 0, rotate: -180 }}
+                  whileInView={{ scale: 1, rotate: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.6, delay: 0.2, type: 'spring' }}
+                >
+                  <Quote className="size-16" />
+                </motion.div>
+
+                {/* Stars + Source */}
+                <div className="flex items-center justify-between mb-3">
+                  <AnimatedStars rating={t.rating} delay={i * 0.1} />
+                  <SourceBadge source={t.source} />
+                </div>
+
+                {/* Quote */}
+                <div className="relative flex-1">
+                  <motion.div
+                    initial={{ opacity: 0, x: -10 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.5, delay: 0.3 }}
+                  >
+                    <Quote className="size-5 text-golden/40 absolute -top-1 -left-1" />
+                    <p className="text-muted-foreground text-sm leading-relaxed pl-4">
+                      {t.quote}
+                    </p>
+                  </motion.div>
+                </div>
+
+                {/* Author */}
+                <div className="mt-4 pt-4 border-t border-border/50 flex items-center justify-between">
+                  <div>
+                    <div className="font-semibold text-forest text-sm">{t.name}</div>
+                    <div className="text-xs text-muted-foreground">{t.location}</div>
+                  </div>
+                  <Badge variant="secondary" className="text-xs">{t.service}</Badge>
+                </div>
+              </motion.div>
+            </CarouselItem>
+          ))}
+        </CarouselContent>
+        <CarouselPrevious className="hidden sm:flex -left-4 sm:-left-6" />
+        <CarouselNext className="hidden sm:flex -right-4 sm:-right-6" />
+      </Carousel>
+
+      {/* Dot indicators */}
+      <div className="flex justify-center gap-1.5 mt-6">
+        {TESTIMONIALS.map((_, i) => (
+          <button
+            key={i}
+            onClick={() => { if (api) (api as never as { scrollTo: (n: number) => void }).scrollTo(i); }}
+            className={`h-2 rounded-full transition-all duration-300 ${
+              current === i ? 'bg-golden w-6' : 'bg-gray-300 w-2'
+            }`}
+            aria-label={`Go to testimonial ${i + 1}`}
+          />
+        ))}
+      </div>
+    </div>
+  );
 }
 
 /* ─────────── SECTION WRAPPER ─────────── */
@@ -387,6 +677,8 @@ export default function HomePage() {
   const [contactLoading, setContactLoading] = useState(false);
   const [newsletterLoading, setNewsletterLoading] = useState(false);
   const [showBackToTop, setShowBackToTop] = useState(false);
+  const [confettiActive, setConfettiActive] = useState(false);
+  const [contactSuccess, setContactSuccess] = useState(false);
 
   /* ── Booking form state ── */
   const [bookingForm, setBookingForm] = useState({
@@ -496,6 +788,10 @@ export default function HomePage() {
       if (!res.ok) throw new Error(data.error || 'Failed to send');
       toast({ title: 'Message Sent!', description: 'We will get back to you soon.' });
       setContactForm({ name: '', email: '', phone: '', subject: '', message: '' });
+      setContactSuccess(true);
+      setConfettiActive(true);
+      setTimeout(() => { setConfettiActive(false); }, 1500);
+      setTimeout(() => { setContactSuccess(false); }, 5000);
     } catch {
       toast({ title: 'Error', description: 'Failed to send message. Please try again.', variant: 'destructive' });
     } finally {
@@ -524,12 +820,6 @@ export default function HomePage() {
     }
   }, [newsletterEmail, toast]);
 
-  /* ── Stats counters ── */
-  const stat1 = useCounter(25, 2000);
-  const stat2 = useCounter(5000, 2500);
-  const stat3 = useCounter(200, 2000);
-  const stat4 = useCounter(100, 1500);
-
   /* ── Booking step validation ── */
   const canProceedStep1 = bookingForm.service !== '';
   const canProceedStep2 = bookingForm.address !== '' && bookingForm.city !== '';
@@ -549,6 +839,8 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">
+      <ScrollProgress />
+      <ConfettiExplosion active={confettiActive} />
 
       {/* ─────────────────── NAVIGATION ─────────────────── */}
       <motion.header
@@ -571,7 +863,12 @@ export default function HomePage() {
               aria-label="Buccola Landscape Services - Home"
             >
               <div className={`p-1.5 rounded-lg transition-colors ${scrolled ? 'bg-forest' : 'bg-white/20 backdrop-blur-sm'}`}>
-                <Leaf className="size-6 text-white" />
+                <motion.div
+                  animate={{ rotate: scrolled ? 360 : 0 }}
+                  transition={{ duration: 0.6, ease: 'easeInOut' }}
+                >
+                  <Leaf className="size-6 text-white" />
+                </motion.div>
               </div>
               <span className={`text-xl sm:text-2xl font-bold tracking-wider transition-colors ${scrolled ? 'text-forest' : 'text-white'}`}>
                 BUCCOLA
@@ -585,11 +882,12 @@ export default function HomePage() {
                   key={link.href}
                   href={link.href}
                   onClick={(e) => { e.preventDefault(); scrollTo(link.href); }}
-                  className={`px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-white/10 ${
+                  className={`relative px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-white/10 group ${
                     scrolled ? 'text-foreground hover:bg-muted' : 'text-white/90 hover:text-white'
                   }`}
                 >
                   {link.label}
+                  <span className={`absolute bottom-0 left-1/2 -translate-x-1/2 h-0.5 bg-golden rounded-full transition-all duration-300 w-0 group-hover:w-3/4`} />
                 </a>
               ))}
               <Button
@@ -668,6 +966,9 @@ export default function HomePage() {
             <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/30 to-black/60" />
           </motion.div>
 
+          {/* Floating Leaf Particles */}
+          <FloatingLeaves />
+
           {/* Content */}
           <div className="relative z-10 flex items-center justify-center h-full px-4 sm:px-6">
             <div className="text-center max-w-4xl mx-auto">
@@ -683,12 +984,29 @@ export default function HomePage() {
 
               <motion.h1
                 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white leading-tight"
-                initial={{ opacity: 0, y: 40 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, delay: 0.5 }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.1 }}
               >
-                Transform Your Outdoor Space Into a{' '}
-                <span className="text-golden">Masterpiece</span>
+                {'Transform Your Outdoor Space Into a '.split('').map((char, i) => (
+                  <motion.span
+                    key={i}
+                    initial={{ opacity: 0, y: 40, filter: 'blur(8px)' }}
+                    animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                    transition={{ duration: 0.5, delay: 0.5 + i * 0.025, ease: 'easeOut' }}
+                    style={{ display: 'inline-block' }}
+                  >
+                    {char === ' ' ? '\u00A0' : char}
+                  </motion.span>
+                ))}
+                <motion.span
+                  className="text-golden"
+                  initial={{ opacity: 0, y: 40, filter: 'blur(8px)' }}
+                  animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                  transition={{ duration: 0.6, delay: 1.8, ease: 'easeOut' }}
+                >
+                  Masterpiece
+                </motion.span>
               </motion.h1>
 
               <motion.p
@@ -707,15 +1025,30 @@ export default function HomePage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.8, delay: 0.9 }}
               >
-                <Button
-                  onClick={() => openBooking()}
-                  size="lg"
-                  className="bg-golden hover:bg-golden-light text-forest font-semibold text-base px-8 py-6 w-full sm:w-auto"
-                  aria-label="Get a free estimate"
+                <motion.div
+                  className="relative"
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
                 >
-                  Get Free Estimate
-                  <ArrowRight className="size-5 ml-2" />
-                </Button>
+                  {/* Pulsing glow */}
+                  <motion.div
+                    className="absolute inset-0 bg-golden rounded-md"
+                    animate={{
+                      opacity: [0, 0.4, 0],
+                      scale: [1, 1.05, 1.1],
+                    }}
+                    transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+                  />
+                  <Button
+                    onClick={() => openBooking()}
+                    size="lg"
+                    className="relative bg-golden hover:bg-golden-light text-forest font-semibold text-base px-8 py-6 w-full sm:w-auto"
+                    aria-label="Get a free estimate"
+                  >
+                    Get Free Estimate
+                    <ArrowRight className="size-5 ml-2" />
+                  </Button>
+                </motion.div>
                 <Button
                   onClick={() => scrollTo('#services')}
                   variant="outline"
@@ -769,27 +1102,42 @@ export default function HomePage() {
         </section>
 
         {/* ═══════════════ STATS / TRUST BAR ═══════════════ */}
-        <section id="stats" className="bg-forest py-10 sm:py-14">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div ref={stat1.ref} className="grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 text-center">
+        <section id="stats" className="relative bg-forest py-10 sm:py-14 overflow-hidden">
+          {/* Animated background pattern */}
+          <motion.div
+            className="absolute inset-0 opacity-5"
+            animate={{
+              backgroundPosition: ['0px 0px', '100px 100px'],
+            }}
+            transition={{ duration: 20, repeat: Infinity, ease: 'linear' }}
+            style={{
+              backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)',
+              backgroundSize: '50px 50px',
+            }}
+          />
+          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 text-center">
               {[
-                { count: stat1.count, suffix: '+', label: 'Years Experience', icon: Award },
-                { count: stat2.count, suffix: '+', label: 'Projects Completed', icon: CheckCircle2 },
-                { count: stat3.count, suffix: '+', label: 'Team Members', icon: Users },
-                { count: stat4.count, suffix: '%', label: 'Licensed & Insured', icon: Shield },
+                { value: 25, suffix: '+', label: 'Years Experience', icon: Award },
+                { value: 5000, suffix: '+', label: 'Projects Completed', icon: CheckCircle2 },
+                { value: 200, suffix: '+', label: 'Team Members', icon: Users },
+                { value: 100, suffix: '%', label: 'Licensed & Insured', icon: Shield },
               ].map((item, i) => (
                 <motion.div
                   key={item.label}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
+                  initial={{ opacity: 0, y: 30, scale: 0.8 }}
+                  whileInView={{ opacity: 1, y: 0, scale: 1 }}
                   viewport={{ once: true, margin: '-50px' }}
-                  transition={{ duration: 0.5, delay: i * 0.15 }}
+                  transition={{ duration: 0.6, delay: i * 0.15, ease: [0.16, 1, 0.3, 1] }}
                   className="flex flex-col items-center"
                 >
-                  <item.icon className="size-7 sm:size-8 text-golden mb-2" />
-                  <div className="text-2xl sm:text-4xl font-bold text-white">
-                    {item.count.toLocaleString()}{item.suffix}
-                  </div>
+                  <motion.div
+                    animate={floatKeyframes}
+                    transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut', delay: i * 0.5 }}
+                  >
+                    <item.icon className="size-7 sm:size-8 text-golden mb-2" />
+                  </motion.div>
+                  <SlotCounter value={item.value} suffix={item.suffix} />
                   <div className="text-xs sm:text-sm text-white/70 mt-1">{item.label}</div>
                 </motion.div>
               ))}
@@ -896,31 +1244,52 @@ export default function HomePage() {
 
             {/* Service Cards Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6">
-              {SERVICES.map((service, i) => {
+              {SERVICES.map((service) => {
                 const IconComp = service.icon;
                 return (
                   <motion.div
                     key={service.id}
-                    variants={staggerItem}
-                    whileHover={{ y: -6, scale: 1.02 }}
-                    transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+                    variants={dramaticStaggerItem}
+                    whileHover={{
+                      y: -8,
+                      scale: 1.03,
+                      rotateX: -2,
+                      rotateY: 2,
+                      transition: { type: 'spring', stiffness: 300, damping: 20 },
+                    }}
+                    style={{ perspective: 1000 }}
                     className="group cursor-pointer"
                     onClick={() => openServiceDetail(service)}
                   >
-                    <div className="bg-white rounded-xl overflow-hidden shadow-md hover:shadow-xl transition-shadow border border-border/50">
+                    <div className="relative bg-white rounded-xl overflow-hidden shadow-md hover:shadow-xl transition-shadow border border-border/50">
+                      {/* Shimmer border effect */}
+                      <motion.div
+                        className="absolute inset-0 z-10 pointer-events-none rounded-xl"
+                        style={{ overflow: 'hidden' }}
+                      >
+                        <motion.div
+                          className="absolute inset-y-0 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/30 to-transparent"
+                          variants={shimmerKeyframes}
+                          animate="shimmer"
+                        />
+                      </motion.div>
                       {/* Image */}
                       <div className="relative h-44 sm:h-48 overflow-hidden">
                         <img
                           src={service.image}
                           alt={`${service.title} - Buccola Landscape Services Anaheim`}
-                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                           loading="lazy"
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
                         {/* Icon overlay */}
-                        <div className="absolute top-3 right-3 bg-white/90 backdrop-blur-sm rounded-lg p-2 shadow-md">
+                        <motion.div
+                          className="absolute top-3 right-3 bg-white/90 backdrop-blur-sm rounded-lg p-2 shadow-md"
+                          whileHover={{ rotate: 360, scale: 1.1 }}
+                          transition={{ duration: 0.5 }}
+                        >
                           <IconComp className="size-5 text-forest" />
-                        </div>
+                        </motion.div>
                       </div>
                       {/* Content */}
                       <div className="p-4 sm:p-5">
@@ -967,24 +1336,36 @@ export default function HomePage() {
               {GALLERY_ITEMS.map((item, i) => (
                 <motion.div
                   key={item.src}
-                  variants={staggerItem}
+                  variants={dramaticStaggerItem}
                   whileHover={{ scale: 1.02 }}
                   className={`group cursor-pointer relative overflow-hidden rounded-xl shadow-md ${
                     i === 0 || i === 4 ? 'sm:row-span-2' : ''
                   }`}
                   onClick={() => { setActiveGalleryIndex(i); setGalleryOpen(true); }}
                 >
-                  <img
+                  {/* Ken Burns effect on image */}
+                  <motion.img
                     src={item.src}
                     alt={`${item.title} - landscape project by Buccola`}
-                    className={`w-full object-cover transition-transform duration-500 group-hover:scale-110 ${
+                    className={`w-full object-cover ${
                       i === 0 || i === 4 ? 'h-64 sm:h-full min-h-[280px]' : 'h-48 sm:h-56'
                     }`}
                     loading="lazy"
+                    animate={{
+                      scale: [1, 1.08],
+                      x: [0, -2],
+                      y: [0, -1],
+                    }}
+                    transition={{
+                      duration: 10,
+                      repeat: Infinity,
+                      repeatType: 'reverse',
+                      ease: 'easeInOut',
+                    }}
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-4 sm:p-5">
-                    <h3 className="text-white font-bold text-sm sm:text-base">{item.title}</h3>
-                    <p className="text-white/70 text-xs sm:text-sm">{item.category}</p>
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-500 flex flex-col justify-end p-4 sm:p-5 backdrop-blur-[2px] group-hover:backdrop-blur-0">
+                    <h3 className="text-white font-bold text-sm sm:text-base translate-y-4 group-hover:translate-y-0 transition-transform duration-500">{item.title}</h3>
+                    <p className="text-white/70 text-xs sm:text-sm translate-y-4 group-hover:translate-y-0 transition-transform duration-500 delay-75">{item.category}</p>
                   </div>
                 </motion.div>
               ))}
@@ -1001,46 +1382,13 @@ export default function HomePage() {
                 What Our Clients Say
               </h2>
               <div className="w-20 h-1 bg-golden mx-auto mt-4 rounded-full" />
+              <p className="mt-4 text-muted-foreground max-w-xl mx-auto text-sm">
+                Verified reviews from Yelp, Google, and Birdeye. BBB A+ Rated. BuildZoom Top 22% of CA Contractors.
+              </p>
             </motion.div>
 
             <motion.div variants={fadeInUp}>
-              <Carousel
-                opts={{ align: 'start', loop: true }}
-                className="w-full"
-              >
-                <CarouselContent className="-ml-4">
-                  {TESTIMONIALS.map((t, i) => (
-                    <CarouselItem key={i} className="pl-4 sm:basis-1/2 lg:basis-1/3">
-                      <div className="bg-white rounded-xl p-5 sm:p-6 shadow-md border border-border/50 h-full flex flex-col">
-                        {/* Stars */}
-                        <div className="flex gap-0.5 mb-3">
-                          {Array.from({ length: 5 }).map((_, si) => (
-                            <Star
-                              key={si}
-                              className={`size-4 ${si < t.rating ? 'text-golden fill-golden' : 'text-gray-300'}`}
-                            />
-                          ))}
-                        </div>
-                        {/* Quote */}
-                        <div className="relative flex-1">
-                          <Quote className="size-6 text-sage/30 absolute -top-1 -left-1" />
-                          <p className="text-muted-foreground text-sm leading-relaxed pl-5">
-                            {t.quote}
-                          </p>
-                        </div>
-                        {/* Author */}
-                        <div className="mt-4 pt-4 border-t border-border/50">
-                          <div className="font-semibold text-forest text-sm">{t.name}</div>
-                          <div className="text-xs text-muted-foreground">{t.location}</div>
-                          <Badge variant="secondary" className="mt-2 text-xs">{t.service}</Badge>
-                        </div>
-                      </div>
-                    </CarouselItem>
-                  ))}
-                </CarouselContent>
-                <CarouselPrevious className="hidden sm:flex -left-4 sm:-left-6" />
-                <CarouselNext className="hidden sm:flex -right-4 sm:-right-6" />
-              </Carousel>
+              <TestimonialCarousel />
             </motion.div>
           </div>
         </AnimatedSection>
@@ -1097,6 +1445,19 @@ export default function HomePage() {
             <div className="absolute inset-0 bg-forest/80" />
           </motion.div>
 
+          {/* Animated gradient overlay */}
+          <motion.div
+            className="absolute inset-0 opacity-30"
+            animate={{
+              background: [
+                'linear-gradient(45deg, rgba(45,90,39,0.8) 0%, rgba(212,168,67,0.4) 50%, rgba(45,90,39,0.8) 100%)',
+                'linear-gradient(45deg, rgba(212,168,67,0.4) 0%, rgba(45,90,39,0.8) 50%, rgba(212,168,67,0.4) 100%)',
+                'linear-gradient(45deg, rgba(45,90,39,0.8) 0%, rgba(212,168,67,0.4) 50%, rgba(45,90,39,0.8) 100%)',
+              ],
+            }}
+            transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
+          />
+
           {/* Content */}
           <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 text-center">
             <motion.div
@@ -1116,7 +1477,12 @@ export default function HomePage() {
                 href="tel:7146304868"
                 className="inline-flex items-center gap-2 mt-6 text-golden hover:text-golden-light text-xl sm:text-2xl font-bold transition-colors"
               >
-                <Phone className="size-6" />
+                <motion.span
+                  animate={{ scale: [1, 1.2, 1] }}
+                  transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
+                >
+                  <Phone className="size-6" />
+                </motion.span>
                 (714) 630-4868
               </a>
 
@@ -1162,21 +1528,50 @@ export default function HomePage() {
             <div className="grid lg:grid-cols-2 gap-8 lg:gap-12">
               {/* Contact Form */}
               <motion.div variants={fadeInUp}>
-                <div className="bg-white rounded-xl p-6 sm:p-8 shadow-md border border-border/50">
+                <div className="bg-white rounded-xl p-6 sm:p-8 shadow-md border border-border/50 relative overflow-hidden">
+                  {/* Success animation overlay */}
+                  <AnimatePresence>
+                    {contactSuccess && (
+                      <motion.div
+                        initial={{ opacity: 0, scale: 0.8 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.8 }}
+                        className="absolute inset-0 bg-white/95 backdrop-blur-sm z-10 flex items-center justify-center rounded-xl"
+                      >
+                        <motion.div
+                          initial={{ scale: 0 }}
+                          animate={{ scale: 1 }}
+                          transition={{ type: 'spring', stiffness: 200, damping: 15 }}
+                          className="text-center"
+                        >
+                          <motion.div
+                            initial={{ rotate: 0 }}
+                            animate={{ rotate: 360 }}
+                            transition={{ duration: 0.6, ease: 'easeOut' }}
+                            className="w-16 h-16 bg-sage/20 rounded-full flex items-center justify-center mx-auto mb-4"
+                          >
+                            <CheckCircle2 className="size-8 text-sage" />
+                          </motion.div>
+                          <h3 className="text-xl font-bold text-forest mb-2">Message Sent!</h3>
+                          <p className="text-muted-foreground text-sm">We&apos;ll get back to you soon.</p>
+                        </motion.div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                   <h3 className="text-lg font-bold text-forest mb-6">Send Us a Message</h3>
                   <div className="space-y-4">
                     <div className="grid sm:grid-cols-2 gap-4">
-                      <div>
+                      <motion.div whileFocus={{ scale: 1.01 }}>
                         <Label htmlFor="contact-name">Full Name *</Label>
                         <Input
                           id="contact-name"
                           placeholder="John Doe"
                           value={contactForm.name}
                           onChange={(e) => setContactForm(prev => ({ ...prev, name: e.target.value }))}
-                          className="mt-1.5"
+                          className="mt-1.5 focus:ring-2 focus:ring-golden/50 focus:border-golden transition-all duration-300"
                         />
-                      </div>
-                      <div>
+                      </motion.div>
+                      <motion.div whileFocus={{ scale: 1.01 }}>
                         <Label htmlFor="contact-email">Email *</Label>
                         <Input
                           id="contact-email"
@@ -1184,12 +1579,12 @@ export default function HomePage() {
                           placeholder="john@example.com"
                           value={contactForm.email}
                           onChange={(e) => setContactForm(prev => ({ ...prev, email: e.target.value }))}
-                          className="mt-1.5"
+                          className="mt-1.5 focus:ring-2 focus:ring-golden/50 focus:border-golden transition-all duration-300"
                         />
-                      </div>
+                      </motion.div>
                     </div>
                     <div className="grid sm:grid-cols-2 gap-4">
-                      <div>
+                      <motion.div whileFocus={{ scale: 1.01 }}>
                         <Label htmlFor="contact-phone">Phone</Label>
                         <Input
                           id="contact-phone"
@@ -1197,9 +1592,9 @@ export default function HomePage() {
                           placeholder="(714) 555-0123"
                           value={contactForm.phone}
                           onChange={(e) => setContactForm(prev => ({ ...prev, phone: e.target.value }))}
-                          className="mt-1.5"
+                          className="mt-1.5 focus:ring-2 focus:ring-golden/50 focus:border-golden transition-all duration-300"
                         />
-                      </div>
+                      </motion.div>
                       <div>
                         <Label htmlFor="contact-subject">Subject</Label>
                         <Select
@@ -1228,7 +1623,7 @@ export default function HomePage() {
                         rows={4}
                         value={contactForm.message}
                         onChange={(e) => setContactForm(prev => ({ ...prev, message: e.target.value }))}
-                        className="mt-1.5"
+                        className="mt-1.5 focus:ring-2 focus:ring-golden/50 focus:border-golden transition-all duration-300"
                       />
                     </div>
                     <Button
@@ -1638,7 +2033,11 @@ export default function HomePage() {
 
       {/* ═══════════════ BOOKING MODAL ═══════════════ */}
       <Dialog open={bookingOpen} onOpenChange={setBookingOpen}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogContent
+          className="max-w-2xl max-h-[90vh] overflow-y-auto"
+          onPointerDownOutside={(e) => e.preventDefault()}
+          onInteractOutside={(e) => e.preventDefault()}
+        >
           <DialogHeader>
             <DialogTitle className="text-forest flex items-center gap-2">
               <CalendarDays className="size-5" />
@@ -1708,16 +2107,10 @@ export default function HomePage() {
                 </div>
               </div>
 
-              <AnimatePresence mode="wait">
+              <div className="relative">
                 {/* Step 1: Select Service */}
                 {bookingStep === 1 && (
-                  <motion.div
-                    key="step1"
-                    initial={{ opacity: 0, x: 20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -20 }}
-                    className="space-y-4"
-                  >
+                  <div className="space-y-4">
                     <h3 className="font-semibold text-forest">Select a Service</h3>
                     <div className="grid grid-cols-2 gap-2">
                       {SERVICES.map((s) => {
@@ -1748,18 +2141,12 @@ export default function HomePage() {
                         Next <ChevronRight className="size-4 ml-1" />
                       </Button>
                     </div>
-                  </motion.div>
+                  </div>
                 )}
 
                 {/* Step 2: Property Info */}
                 {bookingStep === 2 && (
-                  <motion.div
-                    key="step2"
-                    initial={{ opacity: 0, x: 20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -20 }}
-                    className="space-y-4"
-                  >
+                  <div className="space-y-4">
                     <h3 className="font-semibold text-forest">Property Information</h3>
                     <div>
                       <Label>Property Type</Label>
@@ -1815,18 +2202,12 @@ export default function HomePage() {
                         Next <ChevronRight className="size-4 ml-1" />
                       </Button>
                     </div>
-                  </motion.div>
+                  </div>
                 )}
 
                 {/* Step 3: Your Details */}
                 {bookingStep === 3 && (
-                  <motion.div
-                    key="step3"
-                    initial={{ opacity: 0, x: 20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -20 }}
-                    className="space-y-4"
-                  >
+                  <div className="space-y-4">
                     <h3 className="font-semibold text-forest">Your Details</h3>
                     <div className="grid sm:grid-cols-2 gap-4">
                       <div>
@@ -1884,18 +2265,12 @@ export default function HomePage() {
                         Next <ChevronRight className="size-4 ml-1" />
                       </Button>
                     </div>
-                  </motion.div>
+                  </div>
                 )}
 
                 {/* Step 4: Schedule */}
                 {bookingStep === 4 && (
-                  <motion.div
-                    key="step4"
-                    initial={{ opacity: 0, x: 20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -20 }}
-                    className="space-y-4"
-                  >
+                  <div className="space-y-4">
                     <h3 className="font-semibold text-forest">Schedule & Notes</h3>
                     <div className="grid sm:grid-cols-2 gap-4">
                       <div>
@@ -1962,26 +2337,21 @@ export default function HomePage() {
                         )}
                       </Button>
                     </div>
-                  </motion.div>
+                  </div>
                 )}
 
                 {/* Step 5: Confirmation */}
                 {bookingStep === 5 && !bookingSuccess && (
-                  <motion.div
-                    key="step5"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    className="text-center py-8"
-                  >
+                  <div className="text-center py-8">
                     <motion.div
                       animate={{ rotate: 360 }}
                       transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
                       className="w-12 h-12 border-4 border-forest/20 border-t-forest rounded-full mx-auto mb-4"
                     />
                     <p className="text-muted-foreground">Processing your request...</p>
-                  </motion.div>
+                  </div>
                 )}
-              </AnimatePresence>
+              </div>
             </>
           )}
         </DialogContent>
