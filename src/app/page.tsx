@@ -31,6 +31,7 @@ import {
   Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext
 } from '@/components/ui/carousel';
 import { useToast } from '@/hooks/use-toast';
+import ChatWidget from '@/components/chat-widget';
 
 /* ─────────── DATA ─────────── */
 
@@ -741,6 +742,13 @@ export default function HomePage() {
     setBookingSuccess(false);
     setBookingOpen(true);
   }, []);
+
+  /* ── Listen for custom openBooking event from chat widget ── */
+  useEffect(() => {
+    const handleOpenBooking = () => openBooking();
+    window.addEventListener('openBooking', handleOpenBooking);
+    return () => window.removeEventListener('openBooking', handleOpenBooking);
+  }, [openBooking]);
 
   /* ── Open service detail ── */
   const openServiceDetail = useCallback((service: typeof SERVICES[number]) => {
@@ -2356,6 +2364,9 @@ export default function HomePage() {
           )}
         </DialogContent>
       </Dialog>
+
+      {/* ─────────────────── AI CHAT WIDGET ─────────────────── */}
+      <ChatWidget />
     </div>
   );
 }
